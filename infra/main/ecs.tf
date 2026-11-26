@@ -58,8 +58,14 @@ resource "aws_ecs_task_definition" "app" {
 
       portMappings = [{
         containerPort = 8080
+        hostPort      = 8080 # Fargate always uses the same port; written out so plans stay clean
         protocol      = "tcp"
       }]
+
+      # AWS fills these empty defaults in; listing them avoids a false diff.
+      mountPoints    = []
+      volumesFrom    = []
+      systemControls = []
 
       environment = [
         { name = "APP_ROLE", value = each.key },
@@ -103,6 +109,11 @@ resource "aws_ecs_task_definition" "app" {
 
       memoryReservation = 256
 
+      portMappings   = []
+      mountPoints    = []
+      volumesFrom    = []
+      systemControls = []
+
       environment = [
         { name = "ECS_FARGATE", value = "true" },
         { name = "DD_SITE", value = var.datadog_site },
@@ -132,6 +143,13 @@ resource "aws_ecs_task_definition" "app" {
       essential = true
 
       memoryReservation = 64
+      user              = "0" # FireLens runs the router as root; AWS sets this anyway
+
+      environment    = []
+      portMappings   = []
+      mountPoints    = []
+      volumesFrom    = []
+      systemControls = []
 
       firelensConfiguration = {
         type = "fluentbit"
