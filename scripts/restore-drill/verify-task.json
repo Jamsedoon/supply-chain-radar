@@ -1,0 +1,45 @@
+{
+  "family": "radar-restore-verify",
+  "requiresCompatibilities": ["FARGATE"],
+  "networkMode": "awsvpc",
+  "cpu": "256",
+  "memory": "512",
+  "runtimePlatform": {
+    "operatingSystemFamily": "LINUX",
+    "cpuArchitecture": "ARM64"
+  },
+  "executionRoleArn": "arn:aws:iam::ACCOUNT_ID:role/radar-ecs-execution",
+  "containerDefinitions": [
+    {
+      "name": "psql",
+      "image": "postgres:16",
+      "essential": true,
+      "environment": [
+        { "name": "PGHOST", "value": "SET_AT_RUN_TIME" },
+        { "name": "PGDATABASE", "value": "radar" },
+        { "name": "PGUSER", "value": "radar" },
+        { "name": "PGSSLMODE", "value": "require" },
+        { "name": "PGCONNECT_TIMEOUT", "value": "15" },
+        { "name": "RESTORE_TIME", "value": "SET_AT_RUN_TIME" }
+      ],
+      "secrets": [
+        {
+          "name": "PGPASSWORD",
+          "valueFrom": "arn:aws:ssm:us-east-1:ACCOUNT_ID:parameter/supply-chain-radar/db-password"
+        }
+      ],
+      "entryPoint": ["sh", "-c"],
+      "command": [
+        "echo \"host=$PGHOST restore_time=$RESTORE_TIME\"; psql -X -A -F ' | ' -P footer=off -c \"SELECT 'server_now' AS check_name, now()::text AS value UNION ALL SELECT 'reference_package rows', count(*)::text FROM reference_package UNION ALL SELECT 'observed_package rows', count(*)::text FROM observed_package UNION ALL SELECT 'alert rows', count(*)::text FROM alert UNION ALL SELECT 'alert rows created <= restore_time', count(*)::text FROM alert WHERE created_at <= '$RESTORE_TIME'::timestamptz UNION ALL SELECT 'alert max(id)', max(id)::text FROM alert UNION ALL SELECT 'alert max(created_at)', max(created_at)::text FROM alert UNION ALL SELECT 'max_connections', current_setting('max_connections') UNION ALL SELECT 'log_min_duration_statement', current_setting('log_min_duration_statement') UNION ALL SELECT 'server_version', current_setting('server_version') UNION ALL SELECT 'ssl in use', ssl::text FROM pg_stat_ssl WHERE pid = pg_backend_pid()\""
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/radar/api",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "restore-verify"
+        }
+      }
+    }
+  ]
+}
