@@ -40,3 +40,6 @@ out/
 *.tfstate
 *.tfstate.*
 backend.hcl
+# Videos
+*.mov
+*.mp4
