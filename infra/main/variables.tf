@@ -3,3 +3,8 @@ variable "region" {
   type        = string
   default     = "us-east-1"
 }
+variable "alert_email" {
+  description = "Where CloudWatch alarm emails go. Set in alerts.auto.tfvars (git-ignored), never in code."
+  type        = string
+  # No default on purpose: Terraform must be told, so the address is never in git.
+}

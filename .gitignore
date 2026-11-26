@@ -43,3 +43,6 @@ backend.hcl
 # Videos
 *.mov
 *.mp4
+# Personal Terraform values (e.g. alert email) - never commit
+*.auto.tfvars
+*.tfvars
