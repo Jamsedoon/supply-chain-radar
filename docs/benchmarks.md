@@ -2,34 +2,9 @@
 
 ## Matching engine accuracy
 
-Measured by `MatchEngineAccuracyTest` against the 60-row truth set in
-`src/test/resources/truth-set.csv`.
+Measured by `MatchEngineAccuracyTest` against the truth set in
+`src/test/resources/truth-set.csv` (60 rows, later 63). Threshold: 9.0 bits.
 
-### Baseline — hand-estimated weights (SC-05b)
-
-Weights guessed from domain reasoning, before any tuning.
-
-| Metric | Value |
-|---|---|
-| Precision | FILL IN |
-| Recall | FILL IN |
-| F1 | FILL IN |
-| True positives | FILL IN |
-| False positives | FILL IN |
-| True negatives | FILL IN |
-| False negatives | FILL IN |
-
-Threshold: 9.0 bits.
-
-Failures concentrated in: FILL IN
-
-### After hand tuning (SC-05c)
-
-To be filled in.
-
-### With weights learned from the truth set (SC-31)
-
-To be filled in.
 ### After adding the family-prefix clue (SC-05c)
 
 Measured twice: once on the original 60 rows, once after three `sibling_suffix`
@@ -47,7 +22,7 @@ The drop in the third column is a harder test, not a worse engine. The three
 added rows are sibling packages in the same family (`babel-preset-env` against
 `babel-preset-react`), a pattern the original set contained only once.
 
-All six remaining failures trace to one limitation — see `docs/accuracy.md`.
+All six remaining failures trace to one limitation; see `docs/accuracy.md`.
 
 ### Parameters learned from the truth set (SC-31)
 
@@ -58,33 +33,20 @@ threshold was not adopted.
 
 ## Blocking performance
 
-Query: find reference packages similar to `lodahs` (a typosquat of `lodash`),
-across 5,000 reference packages. Measured with EXPLAIN ANALYZE on Postgres 16.
-
-| | Execution time | Rows examined | Plan |
-|---|---|---|---|
-| Sequential scan | 36.119 ms | 5,000 | `Seq Scan`, 4,996 removed by filter |
-| GIN trigram index | **1.109 ms** | 12 | `Bitmap Index Scan`, 9 heap blocks |
-
-**32.6x faster.** Both return the same 4 candidates, `lodash` ranked first.
-
-The index is `gin (normalized_name gin_trgm_ops)` from the `pg_trgm` extension.
-Candidate selection runs in the database rather than in application code, so the
-six comparators execute on ~4 candidates instead of 5,000 per package scored.
-
-## Blocking performance
-
 Postgres 16, 5,000 reference packages, GIN index on `normalized_name` using
-`gin_trgm_ops` from the `pg_trgm` extension.
+`gin_trgm_ops` from the `pg_trgm` extension. Measured with `EXPLAIN ANALYZE`.
 
 | Query | Plan | Rows examined | Execution time |
 |---|---|---|---|
-| `lodahs`, no index | Seq Scan | 5,000 | 36.1 ms |
-| `lodahs`, indexed | Bitmap Index Scan | 12 | **1.1 ms** |
-| `expres`, indexed (worst case) | Bitmap Index Scan | 171 | 6.8 ms |
+| `lodahs`, no index | `Seq Scan`, 4,996 removed by filter | 5,000 | 36.119 ms |
+| `lodahs`, indexed | `Bitmap Index Scan`, 9 heap blocks | 12 | **1.109 ms** |
+| `expres`, indexed (worst case) | `Bitmap Index Scan` | 171 | 6.8 ms |
 
-Candidate selection runs in the database, so the six comparators execute on
-4–50 candidates instead of 5,000 per package scored.
+**32.6x faster** for `lodahs`. Both plans return the same 4 candidates, with
+`lodash` ranked first.
+
+Candidate selection runs in the database rather than in application code, so the
+six comparators execute on 4–50 candidates instead of 5,000 per package scored.
 
 ### Blocking recall: a silent failure found by probing
 
@@ -93,8 +55,8 @@ set showed `momnet` (a transposition of `moment`) returning **zero** candidates:
 its trigram similarity is 0.273, just under the floor.
 
 This failure is invisible to the engine's own metrics. A squat discarded at the
-blocking stage never reaches the matching engine, so it does not register as a
-miss — end-to-end recall was lower than the reported 93.3%, with nothing
+blocking stage never reaches the matching engine, so it doesn't register as a
+miss. End-to-end recall was lower than the reported 93.3%, with nothing
 indicating it.
 
 Floor lowered to 0.2 and verified against ten known squats, all returning the

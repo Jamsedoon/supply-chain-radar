@@ -5,7 +5,6 @@ Watches the npm registry for packages that impersonate popular ones (typosquats 
 on AWS with a PostgreSQL database that has tested backups, alarms and a runbook.
 
 **Live dashboard:** https://d26vtu1vbwfgq2.cloudfront.net (online while the backend is deployed; see [Cost](#cost))
-**Demo video:** _TODO: link to be added_
 
 ```mermaid
 flowchart LR
@@ -126,9 +125,8 @@ else too. Each scorer takes at most 10 messages, handles them, then waits a fixe
 per ~2 s, about 300/min, which matches the ~290 measured. So the single-scorer rate is set by the
 poll delay, not the database. At 3 scorers, ~5-10 ms × 10 messages adds well under a second per
 cycle, which is too little on its own to explain the missing third. Partial batches from SQS are
-another candidate.
-_TODO: compare RDS CPU, connections and IOPS for the flood window in CloudWatch before claiming a
-database bottleneck._
+another candidate. The open question is whether the database contributed at all, which RDS CPU,
+connection and IOPS metrics for the flood window would answer.
 
 ---
 
@@ -235,7 +233,8 @@ docker compose up --build
 
 ## Cost
 
-_TODO: actual monthly cost from AWS Billing / Cost Explorer (tag `Project = supply-chain-radar`)._
+About **$45** of AWS usage from Nov 10 to Nov 23, 2026, roughly **$3.30/day** while the full
+backend ran, covered by AWS promotional credits.
 
 Kept low by design: Fargate on ARM64 (Graviton), the smallest Graviton RDS class, no NAT Gateway,
 Container Insights off, 7-day log retention, CloudFront `PriceClass_100`.
