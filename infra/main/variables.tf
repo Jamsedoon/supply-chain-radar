@@ -8,3 +8,9 @@ variable "alert_email" {
   type        = string
   # No default on purpose: Terraform must be told, so the address is never in git.
 }
+
+variable "db_endpoint_override" {
+  description = "Incident use only: host:port of a restored DB instance for the app to use instead of radar-db. Empty = radar-db."
+  type        = string
+  default     = ""
+}

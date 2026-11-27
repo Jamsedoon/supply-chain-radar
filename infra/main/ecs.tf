@@ -25,8 +25,11 @@ resource "aws_cloudwatch_log_group" "app" {
 
 # The address the app uses to reach the database.
 # sslmode=require: the connection to RDS is always encrypted.
+# Normally radar-db; during a restore, var.db_endpoint_override points the app
+# at the restored instance instead (docs/runbook.md, "Point-in-time restore").
 locals {
-  db_url = "jdbc:postgresql://${aws_db_instance.main.endpoint}/radar?sslmode=require"
+  db_endpoint = var.db_endpoint_override != "" ? var.db_endpoint_override : aws_db_instance.main.endpoint
+  db_url      = "jdbc:postgresql://${local.db_endpoint}/radar?sslmode=require"
 }
 
 # One recipe per job. Same image; only APP_ROLE changes.
