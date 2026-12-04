@@ -6,6 +6,10 @@ on AWS with a PostgreSQL database that has tested backups, alarms and a runbook.
 
 **Live dashboard:** https://d26vtu1vbwfgq2.cloudfront.net (online while the backend is deployed; see [Cost](#cost))
 
+**Demo (2:40):**
+
+https://github.com/user-attachments/assets/dd9da465-c070-44c9-8f94-d89b5c265b45
+
 ```mermaid
 flowchart LR
     npm[(npm registry)] -->|poll| C[collector<br/>ECS Fargate]
