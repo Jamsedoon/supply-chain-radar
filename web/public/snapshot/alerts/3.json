@@ -1,0 +1,51 @@
+{
+  "id": 3,
+  "candidateName": "1odash",
+  "referenceName": "lodash",
+  "totalWeight": 21.024677973715654,
+  "threshold": 9.0,
+  "candidateDownloads": 0,
+  "referenceDownloads": 167905798,
+  "publisher": "demo",
+  "repositoryUrl": null,
+  "verdict": null,
+  "createdAt": "2026-12-03T17:13:08.179295Z",
+  "evidence": [
+    {
+      "level": "WEAK",
+      "weight": 2.736965594166206,
+      "rawScore": 0.8333333333333334,
+      "comparator": "edit_distance"
+    },
+    {
+      "level": "STRONG",
+      "weight": 7.321928094887362,
+      "rawScore": 0.888888888888889,
+      "comparator": "jaro_winkler"
+    },
+    {
+      "level": "NONE",
+      "weight": 0.0,
+      "rawScore": 0.0,
+      "comparator": "keyboard_adjacency"
+    },
+    {
+      "level": "STRONG",
+      "weight": 10.965784284662087,
+      "rawScore": 1.0,
+      "comparator": "homoglyph"
+    },
+    {
+      "level": "NONE",
+      "weight": 0.0,
+      "rawScore": 0.0,
+      "comparator": "delimiter"
+    },
+    {
+      "level": "NONE",
+      "weight": 0.0,
+      "rawScore": 0.0,
+      "comparator": "family_prefix"
+    }
+  ]
+}
