@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getAlert, setVerdict, type AlertDetail, type ClueEvidence } from './api'
+import { getAlert, setVerdict, SNAPSHOT_MODE, type AlertDetail, type ClueEvidence } from './api'
 
 // Plain-English names and one-line meanings for each comparator.
 const CLUES: Record<string, { label: string; meaning: string }> = {
@@ -83,9 +83,9 @@ export default function EvidencePanel({ alertId, onClose, onVerdictSaved }: Prop
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
+  // App gives this panel key={alertId}, so picking another alert starts a fresh
+  // panel with empty state; the effect only has to fetch.
   useEffect(() => {
-    setAlert(null)
-    setError(null)
     getAlert(alertId)
       .then(setAlert)
       .catch((e) => setError(e instanceof Error ? e.message : String(e)))
@@ -177,19 +177,24 @@ export default function EvidencePanel({ alertId, onClose, onVerdictSaved }: Prop
             <div className="verdict-buttons">
               <button
                 className="btn btn-real"
-                disabled={saving || alert.verdict === 'REAL'}
+                disabled={SNAPSHOT_MODE || saving || alert.verdict === 'REAL'}
                 onClick={() => judge('REAL')}
               >
                 Real threat
               </button>
               <button
                 className="btn btn-noise"
-                disabled={saving || alert.verdict === 'NOISE'}
+                disabled={SNAPSHOT_MODE || saving || alert.verdict === 'NOISE'}
                 onClick={() => judge('NOISE')}
               >
                 Noise
               </button>
             </div>
+            {SNAPSHOT_MODE && (
+              <p className="verdict-note">
+                Turned off: this is a read-only snapshot.
+              </p>
+            )}
           </div>
         </>
       )}

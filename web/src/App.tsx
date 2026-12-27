@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { listAlerts, type AlertSummary } from './api'
+import { listAlerts, SNAPSHOT_DATE, SNAPSHOT_MODE, type AlertSummary } from './api'
 import EvidencePanel from './EvidencePanel'
 import './App.css'
 
@@ -33,13 +33,26 @@ export default function App() {
     }
   }
 
+  // First load when the page opens. loading already starts as true, so this
+  // only sets state once the answer arrives (the React lint rule asks for that).
   useEffect(() => {
-    load()
+    listAlerts()
+      .then(setAlerts)
+      .catch((e) => setError(e instanceof Error ? e.message : String(e)))
+      .finally(() => setLoading(false))
   }, [])
 
   return (
     <main className={selectedId === null ? 'page' : 'page page-with-panel'}>
       <div className="main-column">
+        {SNAPSHOT_MODE && (
+          <p className="snapshot-banner" role="note">
+            Snapshot from {SNAPSHOT_DATE}. These are test packages scored by the
+            live AWS system. The backend was torn down to keep cost near zero; it
+            rebuilds from Terraform in about 20 minutes.
+          </p>
+        )}
+
         <header className="page-header">
           <div>
             <h1>Supply-Chain Radar</h1>
@@ -98,6 +111,7 @@ export default function App() {
 
       {selectedId !== null && (
         <EvidencePanel
+          key={selectedId}
           alertId={selectedId}
           onClose={() => setSelectedId(null)}
           onVerdictSaved={load}

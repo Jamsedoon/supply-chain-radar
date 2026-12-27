@@ -29,6 +29,13 @@ export interface AlertDetail extends AlertSummary {
   evidence: ClueEvidence[]
 }
 
+// Snapshot mode: a build-time switch for when the AWS backend is torn down.
+// Built with VITE_SNAPSHOT=true, the dashboard reads JSON files saved from the
+// live API (web/public/snapshot) instead of calling it. Without the switch,
+// everything below works exactly as normal.
+export const SNAPSHOT_MODE = import.meta.env.VITE_SNAPSHOT === 'true'
+export const SNAPSHOT_DATE = '16 Dec 2026'
+
 // Every call goes to /api/..., which Vite forwards to the Java app in
 // development, and nginx forwards in Docker.
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -40,11 +47,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export function listAlerts(): Promise<AlertSummary[]> {
-  return request<AlertSummary[]>('/api/alerts?limit=100')
+  return request<AlertSummary[]>(
+    SNAPSHOT_MODE ? '/snapshot/alerts.json' : '/api/alerts?limit=100',
+  )
 }
 
 export function getAlert(id: number): Promise<AlertDetail> {
-  return request<AlertDetail>(`/api/alerts/${id}`)
+  return request<AlertDetail>(
+    SNAPSHOT_MODE ? `/snapshot/alerts/${id}.json` : `/api/alerts/${id}`,
+  )
 }
 
 export function setVerdict(id: number, verdict: 'REAL' | 'NOISE') {
