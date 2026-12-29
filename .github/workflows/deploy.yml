@@ -1,15 +1,21 @@
 name: Deploy
 
-# When to run: every push to main, plus a manual "Run workflow" button.
+# When to run: only by hand, with the "Run workflow" button (Actions tab).
+#
+# The AWS backend (infra/main) was torn down in Dec 2026 to keep cost near zero,
+# so an automatic deploy on every push would only fail. After rebuilding with
+# `terraform apply` in infra/main, press "Run workflow" to push the image and
+# roll the services. To deploy on every push again, uncomment the block below.
 on:
-  push:
-    branches: [main]
-    # Don't rebuild the image for changes that aren't part of it.
-    paths-ignore:
-      - "**.md"
-      - "docs/**"
-      - "infra/**"
-      - "web/**"
+  # push:
+  #   branches: [main]
+  #   # Don't rebuild the image for changes that aren't part of it.
+  #   paths-ignore:
+  #     - "**.md"
+  #     - "docs/**"
+  #     - "infra/**"
+  #     - "web/**"
+  #     - "scripts/**"
   workflow_dispatch:
 
 # id-token: write lets the job ask GitHub for an OIDC login token.
