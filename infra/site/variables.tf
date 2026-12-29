@@ -5,9 +5,11 @@ variable "region" {
 }
 
 # Where /api/* requests go: the backend's load balancer.
-# Set to "" on teardown day to remove the /api route (snapshot mode).
+# "" = snapshot mode (no /api route); the backend was torn down in Dec 2026.
+# After rebuilding infra/main, pass its new load balancer address:
+#   terraform apply -var="api_origin_domain=$(terraform -chdir=../main output -raw alb_dns_name)"
 variable "api_origin_domain" {
   description = "Load balancer address for /api/*, or empty for snapshot mode"
   type        = string
-  default     = "radar-alb-1589662153.us-east-1.elb.amazonaws.com"
+  default     = ""
 }
